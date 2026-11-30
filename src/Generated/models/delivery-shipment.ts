@@ -84,6 +84,12 @@ export interface DeliveryShipment {
      */
     'externalShipmentId'?: string | null;
     /**
+     * Date and time at which the carrier reported the shipment as delivered to the recipient. Format in ISO 8601. - If the carrier reported the delivery more than once, this is the earliest report. - Is null as long as the carrier has not reported the delivery. A shipment that was set to delivered manually does not count. - The journal entries with the typeCode `fulfillment_delivered` come from the same source. `deliveredAt` is the date of the earliest of them.
+     * @type {string}
+     * @memberof DeliveryShipment
+     */
+    'deliveredAt'?: string | null;
+    /**
      * Journal entries regarding the shipment
      * @type {Array<DeliveryShipmentJournal>}
      * @memberof DeliveryShipment
