@@ -96,10 +96,12 @@ export const DeliveryApiAxiosParamCreator = function (configuration?: Configurat
          * @param {string} [shopCode] The shopCode used internally to distinguish between clients. \\ _This code is optional, if your identity is assigned to only one shop. Otherwise the response would be a 422 HTTP Error._
          * @param {string} [filterOrderNumber] A filter for a single order number or multiple order numbers separated by a comma. - The filter can contain a maximum of 100 order numbers. - The order numbers in the filter must be unique. - A single order number can have a maximum length of 59 characters.
          * @param {boolean} [filterAllShipmentsHaveExternalShipmentIds] A filter to only return deliveries where all shipments have an external shipment ID or not.
+         * @param {string} [filterShipmentDeliveredDateFrom] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or after this date (inclusive, from 00:00:00). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateTo]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
+         * @param {string} [filterShipmentDeliveredDateTo] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or before this date (inclusive, until 23:59:59). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateFrom]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDeliveryCollection: async (page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getDeliveryCollection: async (page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, filterShipmentDeliveredDateFrom?: string, filterShipmentDeliveredDateTo?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/delivery`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -142,6 +144,18 @@ export const DeliveryApiAxiosParamCreator = function (configuration?: Configurat
 
             if (filterAllShipmentsHaveExternalShipmentIds !== undefined) {
                 localVarQueryParameter['filter[allShipmentsHaveExternalShipmentIds]'] = filterAllShipmentsHaveExternalShipmentIds;
+            }
+
+            if (filterShipmentDeliveredDateFrom !== undefined) {
+                localVarQueryParameter['filter[shipmentDeliveredDateFrom]'] = (filterShipmentDeliveredDateFrom as any instanceof Date) ?
+                    (filterShipmentDeliveredDateFrom as any).toISOString().substr(0,10) :
+                    filterShipmentDeliveredDateFrom;
+            }
+
+            if (filterShipmentDeliveredDateTo !== undefined) {
+                localVarQueryParameter['filter[shipmentDeliveredDateTo]'] = (filterShipmentDeliveredDateTo as any instanceof Date) ?
+                    (filterShipmentDeliveredDateTo as any).toISOString().substr(0,10) :
+                    filterShipmentDeliveredDateTo;
             }
 
 
@@ -294,11 +308,13 @@ export const DeliveryApiFp = function(configuration?: Configuration) {
          * @param {string} [shopCode] The shopCode used internally to distinguish between clients. \\ _This code is optional, if your identity is assigned to only one shop. Otherwise the response would be a 422 HTTP Error._
          * @param {string} [filterOrderNumber] A filter for a single order number or multiple order numbers separated by a comma. - The filter can contain a maximum of 100 order numbers. - The order numbers in the filter must be unique. - A single order number can have a maximum length of 59 characters.
          * @param {boolean} [filterAllShipmentsHaveExternalShipmentIds] A filter to only return deliveries where all shipments have an external shipment ID or not.
+         * @param {string} [filterShipmentDeliveredDateFrom] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or after this date (inclusive, from 00:00:00). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateTo]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
+         * @param {string} [filterShipmentDeliveredDateTo] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or before this date (inclusive, until 23:59:59). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateFrom]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeliveryCollection>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, options);
+        async getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, filterShipmentDeliveredDateFrom?: string, filterShipmentDeliveredDateTo?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DeliveryCollection>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, filterShipmentDeliveredDateFrom, filterShipmentDeliveredDateTo, options);
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
@@ -358,11 +374,13 @@ export const DeliveryApiFactory = function (configuration?: Configuration, baseP
          * @param {string} [shopCode] The shopCode used internally to distinguish between clients. \\ _This code is optional, if your identity is assigned to only one shop. Otherwise the response would be a 422 HTTP Error._
          * @param {string} [filterOrderNumber] A filter for a single order number or multiple order numbers separated by a comma. - The filter can contain a maximum of 100 order numbers. - The order numbers in the filter must be unique. - A single order number can have a maximum length of 59 characters.
          * @param {boolean} [filterAllShipmentsHaveExternalShipmentIds] A filter to only return deliveries where all shipments have an external shipment ID or not.
+         * @param {string} [filterShipmentDeliveredDateFrom] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or after this date (inclusive, from 00:00:00). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateTo]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
+         * @param {string} [filterShipmentDeliveredDateTo] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or before this date (inclusive, until 23:59:59). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateFrom]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, options?: any): AxiosPromise<DeliveryCollection> {
-            return localVarFp.getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, options).then((request) => request(axios, basePath));
+        getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, filterShipmentDeliveredDateFrom?: string, filterShipmentDeliveredDateTo?: string, options?: any): AxiosPromise<DeliveryCollection> {
+            return localVarFp.getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, filterShipmentDeliveredDateFrom, filterShipmentDeliveredDateTo, options).then((request) => request(axios, basePath));
         },
         /**
          * Allows to download a document associated with the given delivery.
@@ -418,11 +436,13 @@ export interface DeliveryApiInterface {
      * @param {string} [shopCode] The shopCode used internally to distinguish between clients. \\ _This code is optional, if your identity is assigned to only one shop. Otherwise the response would be a 422 HTTP Error._
      * @param {string} [filterOrderNumber] A filter for a single order number or multiple order numbers separated by a comma. - The filter can contain a maximum of 100 order numbers. - The order numbers in the filter must be unique. - A single order number can have a maximum length of 59 characters.
      * @param {boolean} [filterAllShipmentsHaveExternalShipmentIds] A filter to only return deliveries where all shipments have an external shipment ID or not.
+     * @param {string} [filterShipmentDeliveredDateFrom] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or after this date (inclusive, from 00:00:00). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateTo]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
+     * @param {string} [filterShipmentDeliveredDateTo] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or before this date (inclusive, until 23:59:59). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateFrom]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DeliveryApiInterface
      */
-    getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, options?: AxiosRequestConfig): AxiosPromise<DeliveryCollection>;
+    getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, filterShipmentDeliveredDateFrom?: string, filterShipmentDeliveredDateTo?: string, options?: AxiosRequestConfig): AxiosPromise<DeliveryCollection>;
 
     /**
      * Allows to download a document associated with the given delivery.
@@ -480,12 +500,14 @@ export class DeliveryApi extends BaseAPI implements DeliveryApiInterface {
      * @param {string} [shopCode] The shopCode used internally to distinguish between clients. \\ _This code is optional, if your identity is assigned to only one shop. Otherwise the response would be a 422 HTTP Error._
      * @param {string} [filterOrderNumber] A filter for a single order number or multiple order numbers separated by a comma. - The filter can contain a maximum of 100 order numbers. - The order numbers in the filter must be unique. - A single order number can have a maximum length of 59 characters.
      * @param {boolean} [filterAllShipmentsHaveExternalShipmentIds] A filter to only return deliveries where all shipments have an external shipment ID or not.
+     * @param {string} [filterShipmentDeliveredDateFrom] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or after this date (inclusive, from 00:00:00). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateTo]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
+     * @param {string} [filterShipmentDeliveredDateTo] A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported at least one shipment as delivered on or before this date (inclusive, until 23:59:59). - The day is in the time zone Europe/Vienna. - Can be used on its own or together with &#x60;filter[shipmentDeliveredDateFrom]&#x60;. - The filter matches every delivery report of the carrier, not only the earliest one. If the carrier reported a shipment as delivered more than once, the &#x60;deliveredAt&#x60; of the shipment (the earliest report) can be before the given period.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DeliveryApi
      */
-    public getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, options?: AxiosRequestConfig) {
-        return DeliveryApiFp(this.configuration).getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, options).then((request) => request(this.axios, this.basePath));
+    public getDeliveryCollection(page?: number, pageSize?: number, paginationMode?: 'default' | 'totalCount', shopCode?: string, filterOrderNumber?: string, filterAllShipmentsHaveExternalShipmentIds?: boolean, filterShipmentDeliveredDateFrom?: string, filterShipmentDeliveredDateTo?: string, options?: AxiosRequestConfig) {
+        return DeliveryApiFp(this.configuration).getDeliveryCollection(page, pageSize, paginationMode, shopCode, filterOrderNumber, filterAllShipmentsHaveExternalShipmentIds, filterShipmentDeliveredDateFrom, filterShipmentDeliveredDateTo, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

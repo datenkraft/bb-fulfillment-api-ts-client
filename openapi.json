@@ -2069,6 +2069,28 @@
                             "type": "boolean"
                         },
                         "example": true
+                    },
+                    {
+                        "name": "filter[shipmentDeliveredDateFrom]",
+                        "in": "query",
+                        "description": "A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported\nat least one shipment as delivered on or after this date (inclusive, from 00:00:00).\n- The day is in the time zone Europe/Vienna.\n- Can be used on its own or together with `filter[shipmentDeliveredDateTo]`.\n- The filter matches every delivery report of the carrier, not only the earliest one.\nIf the carrier reported a shipment as delivered more than once, the `deliveredAt` of the shipment\n(the earliest report) can be before the given period.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-20"
+                    },
+                    {
+                        "name": "filter[shipmentDeliveredDateTo]",
+                        "in": "query",
+                        "description": "A date in the format YYYY-MM-DD. Only deliveries are returned where the carrier reported\nat least one shipment as delivered on or before this date (inclusive, until 23:59:59).\n- The day is in the time zone Europe/Vienna.\n- Can be used on its own or together with `filter[shipmentDeliveredDateFrom]`.\n- The filter matches every delivery report of the carrier, not only the earliest one.\nIf the carrier reported a shipment as delivered more than once, the `deliveredAt` of the shipment\n(the earliest report) can be before the given period.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-25"
                     }
                 ],
                 "responses": {
@@ -11196,6 +11218,13 @@
                         "type": "string",
                         "nullable": true,
                         "maxLength": 255
+                    },
+                    "deliveredAt": {
+                        "description": "Date and time at which the carrier reported the shipment as delivered to the recipient.\nFormat in ISO 8601.\n- If the carrier reported the delivery more than once, this is the earliest report.\n- Is null as long as the carrier has not reported the delivery.\nA shipment that was set to delivered manually does not count.\n- The journal entries with the typeCode `fulfillment_delivered` come from the same source.\n`deliveredAt` is the date of the earliest of them.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2020-04-24T12:27:00+02:00",
+                        "nullable": true
                     },
                     "journal": {
                         "description": "Journal entries regarding the shipment",
